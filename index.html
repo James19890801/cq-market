@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CQ市场 - 基于流程体系的AI能力市场</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif;
+            background: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        /* 头部 */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 60px 20px;
+            text-align: center;
+        }
+        .header h1 { font-size: 42px; margin-bottom: 12px; font-weight: 700; }
+        .header .subtitle { font-size: 18px; opacity: 0.9; margin-bottom: 30px; }
+        .header .stats {
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+            margin-top: 30px;
+        }
+        .stat-item { text-align: center; }
+        .stat-number { font-size: 36px; font-weight: 700; }
+        .stat-label { font-size: 14px; opacity: 0.8; }
+        
+        /* 导航 */
+        .nav {
+            background: white;
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+        .nav-logo { font-size: 24px; font-weight: 700; color: #667eea; }
+        .nav-links { display: flex; gap: 30px; }
+        .nav-links a {
+            color: #666;
+            text-decoration: none;
+            font-size: 15px;
+            transition: color 0.3s;
+        }
+        .nav-links a:hover { color: #667eea; }
+        .nav-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 24px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        
+        /* 搜索 */
+        .search-section {
+            background: white;
+            padding: 30px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .search-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        .search-box {
+            display: flex;
+            gap: 15px;
+        }
+        .search-input {
+            flex: 1;
+            padding: 15px 25px;
+            border: 2px solid #e8e8e8;
+            border-radius: 30px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        .search-input:focus { border-color: #667eea; }
+        .search-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 30px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        
+        /* 主体 */
+        .main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            display: flex;
+            gap: 30px;
+        }
+        
+        /* 侧边栏 */
+        .sidebar {
+            width: 260px;
+            flex-shrink: 0;
+        }
+        .sidebar-section {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .sidebar-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #1a1a1a;
+        }
+        .category-list { list-style: none; }
+        .category-item {
+            padding: 12px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .category-item:hover { background: #f5f7fa; }
+        .category-item.active {
+            background: linear-gradient(135deg, #667eea20 0%, #764ba220 100%);
+            color: #667eea;
+            font-weight: 500;
+        }
+        .category-count {
+            background: #f0f0f0;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            color: #666;
+        }
+        .category-item.active .category-count {
+            background: #667eea;
+            color: white;
+        }
+        
+        /* 内容区 */
+        .content { flex: 1; }
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        .section-title { font-size: 24px; font-weight: 600; }
+        .section-filter {
+            display: flex;
+            gap: 10px;
+        }
+        .filter-btn {
+            padding: 8px 16px;
+            border: 1px solid #e8e8e8;
+            background: white;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        .filter-btn:hover, .filter-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        
+        /* Skill卡片网格 */
+        .skill-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+        }
+        .skill-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            transition: all 0.3s;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        .skill-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+            border-color: #667eea30;
+        }
+        .skill-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .skill-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        .skill-info { flex: 1; }
+        .skill-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 4px;
+        }
+        .skill-category {
+            font-size: 13px;
+            color: #667eea;
+            background: #f0f8ff;
+            padding: 3px 10px;
+            border-radius: 12px;
+            display: inline-block;
+        }
+        .skill-desc {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            height: 44px;
+            overflow: hidden;
+        }
+        .skill-stats {
+            display: flex;
+            gap: 20px;
+            font-size: 13px;
+            color: #999;
+            margin-bottom: 15px;
+        }
+        .skill-stat { display: flex; align-items: center; gap: 5px; }
+        .install-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 12px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .install-cmd {
+            font-family: 'Monaco', 'Consolas', monospace;
+            font-size: 12px;
+            color: #389e0d;
+        }
+        .copy-btn {
+            background: #52c41a;
+            color: white;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .copy-btn:hover { background: #389e0d; }
+        
+        /* 详情弹窗 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 40px;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 30px;
+        }
+        .modal-title { font-size: 28px; font-weight: 600; }
+        .modal-close {
+            font-size: 30px;
+            color: #999;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+        .modal-body { line-height: 1.8; }
+        .modal-body h3 {
+            font-size: 18px;
+            margin: 25px 0 15px;
+            color: #1a1a1a;
+        }
+        .modal-body p { margin-bottom: 15px; color: #555; }
+        .modal-body code {
+            background: #f5f5f5;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+        .modal-body pre {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+        .modal-install {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 30px;
+        }
+        .modal-install h4 { margin-bottom: 15px; font-size: 18px; }
+        .modal-install code {
+            background: rgba(255,255,255,0.2);
+            padding: 15px 20px;
+            border-radius: 8px;
+            display: block;
+            font-family: monospace;
+            font-size: 14px;
+        }
+        
+        /* 创建Skill按钮 */
+        .create-skill-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 18px 30px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(102,126,234,0.4);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .create-skill-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(102,126,234,0.5);
+        }
+        
+        /* 页脚 */
+        .footer {
+            background: #1a1a1a;
+            color: white;
+            padding: 60px 20px 30px;
+            margin-top: 60px;
+        }
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 40px;
+        }
+        .footer-section h4 {
+            font-size: 16px;
+            margin-bottom: 20px;
+            color: #fff;
+        }
+        .footer-section a {
+            display: block;
+            color: #999;
+            text-decoration: none;
+            margin-bottom: 12px;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+        .footer-section a:hover { color: #667eea; }
+        .footer-bottom {
+            max-width: 1200px;
+            margin: 40px auto 0;
+            padding-top: 30px;
+            border-top: 1px solid #333;
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 头部 -->
+    <header class="header">
+        <h1>CQ市场</h1>
+        <p class="subtitle">基于流程体系的AI能力市场 · 面向价值流的Skill Hub</p>
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-number">50+</div>
+                <div class="stat-label">流程Skills</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">6</div>
+                <div class="stat-label">业务领域</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">1000+</div>
+                <div class="stat-label">企业用户</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 导航 -->
+    <nav class="nav">
+        <div class="nav-container">
+            <div class="nav-logo">CQ市场</div>
+            <div class="nav-links">
+                <a href="#home">首页</a>
+                <a href="#skills">全部Skills</a>
+                <a href="#domains">流程域</a>
+                <a href="#docs">文档</a>
+            </div>
+            <a href="https://github.com/James19890801/skill-hub" target="_blank" class="nav-btn">GitHub</a>
+        </div>
+    </nav>
+
+    <!-- 搜索 -->
+    <section class="search-section">
+        <div class="search-container">
+            <div class="search-box">
+                <input type="text" class="search-input" placeholder="搜索Skill、流程域或关键词..." id="searchInput">
+                <button class="search-btn">搜索</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 主体 -->
+    <div class="main">
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">流程域</h3>
+                <ul class="category-list">
+                    <li class="category-item active" data-category="all">
+                        <span>全部Skills</span>
+                        <span class="category-count">18</span>
+                    </li>
+                    <li class="category-item" data-category="ipd">
+                        <span>IPD集成产品开发</span>
+                        <span class="category-count">3</span>
+                    </li>
+                    <li class="category-item" data-category="scm">
+                        <span>供应链管理</span>
+                        <span class="category-count">3</span>
+                    </li>
+                    <li class="category-item" data-category="hr">
+                        <span>人力资源</span>
+                        <span class="category-count">3</span>
+                    </li>
+                    <li class="category-item" data-category="finance">
+                        <span>财务管控</span>
+                        <span class="category-count">3</span>
+                    </li>
+                    <li class="category-item" data-category="marketing">
+                        <span>市场营销</span>
+                        <span class="category-count">3</span>
+                    </li>
+                    <li class="category-item" data-category="legal">
+                        <span>法务合规</span>
+                        <span class="category-count">3</span>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">排序方式</h3>
+                <ul class="category-list">
+                    <li class="category-item active">
+                        <span>综合推荐</span>
+                    </li>
+                    <li class="category-item">
+                        <span>最新发布</span>
+                    </li>
+                    <li class="category-item">
+                        <span>最多下载</span>
+                    </li>
+                    <li class="category-item">
+                        <span>评分最高</span>
+                    </li>
+                </ul>
+            </div>
+        </aside>
+
+        <!-- 内容区 -->
+        <main class="content">
+            <div class="section-header">
+                <h2 class="section-title">热门Skills</h2>
+                <div class="section-filter">
+                    <button class="filter-btn active">全部</button>
+                    <button class="filter-btn">免费</button>
+                    <button class="filter-btn">企业版</button>
+                </div>
+            </div>
+
+            <div class="skill-grid" id="skillGrid">
+                <!-- Skills将通过JS动态生成 -->
+            </div>
+        </main>
+    </div>
+
+    <!-- 详情弹窗 -->
+    <div class="modal" id="skillModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h2 class="modal-title" id="modalTitle">Skill名称</h2>
+                    <span class="skill-category" id="modalCategory">分类</span>
+                </div>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- 详情内容 -->
+            </div>
+            <div class="modal-install">
+                <h4>一键安装</h4>
+                <code id="modalInstallCmd">qoder skill install skill-name</code>
+            </div>
+        </div>
+    </div>
+
+    <!-- 创建Skill按钮 -->
+    <a href="https://github.com/James19890801/skill-hub/issues/new?template=skill-request.md" target="_blank" class="create-skill-btn">
+        <span>+</span>
+        <span>创建新Skill</span>
+    </a>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>产品</h4>
+                <a href="#">全部Skills</a>
+                <a href="#">流程域</a>
+                <a href="#">定价方案</a>
+                <a href="#">更新日志</a>
+            </div>
+            <div class="footer-section">
+                <h4>文档</h4>
+                <a href="#">快速开始</a>
+                <a href="#">Skill开发指南</a>
+                <a href="#">API文档</a>
+                <a href="#">最佳实践</a>
+            </div>
+            <div class="footer-section">
+                <h4>社区</h4>
+                <a href="#">GitHub</a>
+                <a href="#">Discord</a>
+                <a href="#">微信公众号</a>
+                <a href="#">贡献指南</a>
+            </div>
+            <div class="footer-section">
+                <h4>关于</h4>
+                <a href="#">关于我们</a>
+                <a href="#">联系方式</a>
+                <a href="#">加入我们</a>
+                <a href="#">隐私政策</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 CQ市场. 基于流程体系的AI能力市场.</p>
+        </div>
+    </footer>
+
+    <script>
+        const skills = [
+            {
+                id: 'legal-contract-risk',
+                name: '合同风险识别',
+                category: '法务合规',
+                categoryCode: 'legal',
+                icon: '⚖️',
+                desc: '自动识别各类合同中的风险条款，包括违约责任、付款条件、知识产权归属等关键风险点。',
+                downloads: 2341,
+                rating: 4.8,
+                cmd: 'qoder skill install legal-contract-risk-detection',
+                detail: '自动识别各类合同中的风险条款，包括违约责任、付款条件、知识产权归属等关键风险点。支持劳动合同、采购合同、销售合同、技术合同等多种类型。'
+            },
+            {
+                id: 'hr-resume-screening',
+                name: '简历智能筛选',
+                category: '人力资源',
+                categoryCode: 'hr',
+                icon: '👤',
+                desc: '基于职位描述（JD）自动筛选匹配简历，提取关键信息并给出匹配度评分。',
+                downloads: 1856,
+                rating: 4.6,
+                cmd: 'qoder skill install hr-resume-screening',
+                detail: '基于职位描述（JD）自动筛选匹配简历，提取关键信息并给出匹配度评分。支持批量处理，大幅提升招聘效率。'
+            },
+            {
+                id: 'finance-expense-review',
+                name: '费用报销审核',
+                category: '财务管控',
+                categoryCode: 'finance',
+                icon: '💰',
+                desc: '自动审核费用报销单据的合规性，识别异常报销、超标报销、重复报销等风险。',
+                downloads: 3122,
+                rating: 4.9,
+                cmd: 'qoder skill install finance-expense-review',
+                detail: '自动审核费用报销单据的合规性，识别异常报销、超标报销、重复报销等风险。内置企业差旅标准，支持自定义规则。'
+            },
+            {
+                id: 'scm-supplier-eval',
+                name: '供应商评估',
+                category: '供应链管理',
+                categoryCode: 'scm',
+                icon: '📦',
+                desc: '多维度评估供应商资质与风险，生成供应商准入/淘汰建议报告。',
+                downloads: 1567,
+                rating: 4.5,
+                cmd: 'qoder skill install scm-supplier-eval',
+                detail: '多维度评估供应商资质与风险，涵盖基础资质、财务健康、交付能力、合规风险、行业口碑五大维度。'
+            },
+            {
+                id: 'mkt-copywriting',
+                name: '营销文案生成',
+                category: '市场营销',
+                categoryCode: 'marketing',
+                icon: '✍️',
+                desc: '基于产品卖点和目标受众，自动生成多平台营销文案（朋友圈、小红书、公众号等）。',
+                downloads: 4521,
+                rating: 4.7,
+                cmd: 'qoder skill install mkt-copywriting',
+                detail: '基于产品卖点和目标受众，自动生成多平台营销文案。支持朋友圈、小红书、公众号、短视频脚本等多种格式。'
+            },
+            {
+                id: 'ipd-requirement-analyzer',
+                name: '需求分析助手',
+                category: 'IPD集成产品开发',
+                categoryCode: 'ipd',
+                icon: '📋',
+                desc: '自动分析用户需求文档，提取关键需求点，输出结构化PRD（产品需求文档）。',
+                downloads: 1983,
+                rating: 4.8,
+                cmd: 'qoder skill install ipd-requirement-analyzer',
+                detail: '自动分析用户需求文档，提取关键需求点，输出结构化PRD。支持功能需求、非功能需求、用户故事、验收标准自动生成。'
+            },
+            {
+                id: 'hr-interview-questions',
+                name: '面试问题生成',
+                category: '人力资源',
+                categoryCode: 'hr',
+                icon: '🎯',
+                desc: '根据岗位JD自动生成结构化面试问题，涵盖技术、行为、情景等多种题型。',
+                downloads: 1234,
+                rating: 4.4,
+                cmd: 'qoder skill install hr-interview-questions',
+                detail: '根据岗位JD自动生成结构化面试问题，涵盖技术问题、行为面试、情景模拟、文化匹配等多种题型。'
+            },
+            {
+                id: 'finance-budget-analysis',
+                name: '预算执行分析',
+                category: '财务管控',
+                categoryCode: 'finance',
+                icon: '📊',
+                desc: '实时监控预算执行情况，自动预警超支风险，生成预算执行报告。',
+                downloads: 2156,
+                rating: 4.6,
+                cmd: 'qoder skill install finance-budget-analysis',
+                detail: '实时监控预算执行情况，自动预警超支风险，支持多维度分析（部门、项目、科目），生成可视化预算执行报告。'
+            },
+            {
+                id: 'legal-clause-search',
+                name: '法律条文检索',
+                category: '法务合规',
+                categoryCode: 'legal',
+                icon: '📚',
+                desc: '快速检索相关法律法规，智能匹配案例，生成法律意见书。',
+                downloads: 1876,
+                rating: 4.5,
+                cmd: 'qoder skill install legal-clause-search',
+                detail: '快速检索相关法律法规，智能匹配司法案例，支持劳动法、合同法、公司法等多个领域。'
+            }
+        ];
+
+        function renderSkills(category = 'all') {
+            const grid = document.getElementById('skillGrid');
+            const filtered = category === 'all' 
+                ? skills 
+                : skills.filter(s => s.categoryCode === category);
+            
+            grid.innerHTML = filtered.map(skill => `
+                <div class="skill-card" onclick="openModal('${skill.id}')">
+                    <div class="skill-header">
+                        <div class="skill-icon">${skill.icon}</div>
+                        <div class="skill-info">
+                            <div class="skill-name">${skill.name}</div>
+                            <span class="skill-category">${skill.category}</span>
+                        </div>
+                    </div>
+                    <div class="skill-desc">${skill.desc}</div>
+                    <div class="skill-stats">
+                        <div class="skill-stat">
+                            <span>⬇️</span>
+                            <span>${skill.downloads}</span>
+                        </div>
+                        <div class="skill-stat">
+                            <span>⭐</span>
+                            <span>${skill.rating}</span>
+                        </div>
+                    </div>
+                    <div class="install-section">
+                        <code class="install-cmd">${skill.cmd}</code>
+                        <button class="copy-btn" onclick="event.stopPropagation(); copyCmd('${skill.cmd}')">复制</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openModal(skillId) {
+            const skill = skills.find(s => s.id === skillId);
+            if (!skill) return;
+            
+            document.getElementById('modalTitle').textContent = skill.name;
+            document.getElementById('modalCategory').textContent = skill.category;
+            document.getElementById('modalBody').innerHTML = `
+                <p>${skill.detail}</p>
+                <h3>功能特性</h3>
+                <p>• 自动化处理，大幅提升工作效率<br>• 标准化输出，确保结果一致性<br>• 易于集成，支持多种使用场景</p>
+                <h3>使用统计</h3>
+                <p>下载量：${skill.downloads} | 评分：${skill.rating} ⭐</p>
+            `;
+            document.getElementById('modalInstallCmd').textContent = skill.cmd;
+            document.getElementById('skillModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('skillModal').classList.remove('active');
+        }
+
+        function copyCmd(cmd) {
+            navigator.clipboard.writeText(cmd).then(() => {
+                alert('安装命令已复制，粘贴到终端即可安装');
+            });
+        }
+
+        // 分类切换
+        document.querySelectorAll('.category-item[data-category]').forEach(item => {
+            item.addEventListener('click', function() {
+                document.querySelectorAll('.category-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+                renderSkills(this.dataset.category);
+            });
+        });
+
+        // 搜索功能
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            const keyword = e.target.value.toLowerCase();
+            if (!keyword) {
+                renderSkills('all');
+                return;
+            }
+            
+            const filtered = skills.filter(s => 
+                s.name.toLowerCase().includes(keyword) ||
+                s.desc.toLowerCase().includes(keyword) ||
+                s.category.toLowerCase().includes(keyword)
+            );
+            
+            const grid = document.getElementById('skillGrid');
+            grid.innerHTML = filtered.map(skill => `
+                <div class="skill-card" onclick="openModal('${skill.id}')">
+                    <div class="skill-header">
+                        <div class="skill-icon">${skill.icon}</div>
+                        <div class="skill-info">
+                            <div class="skill-name">${skill.name}</div>
+                            <span class="skill-category">${skill.category}</span>
+                        </div>
+                    </div>
+                    <div class="skill-desc">${skill.desc}</div>
+                    <div class="skill-stats">
+                        <div class="skill-stat">
+                            <span>⬇️</span>
+                            <span>${skill.downloads}</span>
+                        </div>
+                        <div class="skill-stat">
+                            <span>⭐</span>
+                            <span>${skill.rating}</span>
+                        </div>
+                    </div>
+                    <div class="install-section">
+                        <code class="install-cmd">${skill.cmd}</code>
+                        <button class="copy-btn" onclick="event.stopPropagation(); copyCmd('${skill.cmd}')">复制</button>
+                    </div>
+                </div>
+            `).join('');
+        });
+
+        // 点击弹窗外部关闭
+        document.getElementById('skillModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        // 初始化
+        renderSkills();
+    </script>
+</body>
+</html>
